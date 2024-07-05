@@ -25,7 +25,7 @@
   - Consumer 2개, 1번 Consumer 장애 상황
   - Producer가 Book 1,2,3,4를 보냈을 때
 - 결과
-  - Consumer 1에 도달한 요청은 실패한다. 실패한 메세지는 다시 큐로 들어간다.
+  - Consumer 1에 도달한 요청은 실패한다. 실패한 메세지는 다시 큐로 들어간다. (`ConditionalRejectingErrorHandler` 의 로직에 따라 동작한다.)
   - 큐는 Round Robin 방식으로 순차적으로 분배한다. (에러 발생한 컨슈며인지, 재발행된 메세지 인지는 상관쓰지 않는다.)
 
 <img width="649" alt="image" src="https://github.com/prebird/spring-practices/assets/78974381/eba7aa49-c656-481f-b2f8-5d622b47cd39">
@@ -42,5 +42,9 @@
 ## 도착순서가 보장되지 않는다?
 <img width="791" alt="image" src="https://github.com/prebird/spring-practices/assets/78974381/28d445ae-5696-40cb-8af0-226eb040212f">
 
+## 메세지큐 컨슈머에서 예외가 발생한다면?
+1. 메시지 재큐잉(Requeuing): 기본적으로 리스너가 예외를 던지면 해당 메시지는 다시 큐에 넣어집니다. 이는 기본 설정이며, defaultRequeueRejected=false로 설정하거나 AmqpRejectAndDontRequeueException 예외를 던질 경우 메시지가 재큐잉되지 않습니다.
 
+2. 메시지 확인 (Ack): 메시지를 정상적으로 처리한 후 리스너는 channel.basicAck()를 호출하여 메시지가 성공적으로 처리되었음을 확인합니다. 이때 확인은 메시지가 전달된 동일한 채널에서 이루어져야 하며, 다른 채널을 사용하려고 하면 프로토콜 예외가 발생합니다.
 
+3. Spring AMQP의 역할: Spring AMQP는 이러한 메시지 확인 과정을 일반적으로 자동으로 처리해주지만, RabbitMQ Java 클라이언트를 직접 사용할 경우 이 점을 명심해야 합니다.
