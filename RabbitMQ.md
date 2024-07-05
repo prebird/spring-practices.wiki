@@ -20,8 +20,16 @@
 
 
 
-
 ### 에러 발생시 프로세스
+- 상황
+  - Consumer 2개, 1번 Consumer 장애 상황
+  - Producer가 Book 1,2,3,4를 보냈을 때
+- 결과
+  - Consumer 1에 도달한 요청은 실패한다. 실패한 메세지는 다시 큐로 들어간다.
+  - 큐는 Round Robin 방식으로 순차적으로 분배한다. (에러 발생한 컨슈며인지, 재발행된 메세지 인지는 상관쓰지 않는다.)
+
+<img width="649" alt="image" src="https://github.com/prebird/spring-practices/assets/78974381/eba7aa49-c656-481f-b2f8-5d622b47cd39">
+
 
 ## 2. Pub/Sub
 
