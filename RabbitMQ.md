@@ -8,7 +8,12 @@
 - HTTP 커넥션 시간이 정해져 있는 웹 어플리케이션에서 주로 사용될 수 있다.
 
 ### 동작 프로세스
-Consumer가 2개일 경우, Producer가 book1,2,3,4를 보냈을때, 아래와 같이 consumer들에게 번갈아 처리가됩니다.
+- 상황
+  - Consumer가 2개
+  - Producer가 book1,2,3,4를 보냈을때
+  - Consumer 별 처리시간이 동일할때
+- 결과
+  - 아래와 같이 consumer들에게 번갈아 처리가됩니다.
 
 <img width="470" alt="image" src="https://github.com/prebird/spring-practices/assets/78974381/7de96580-8150-4dbc-b704-21a8519b6439">
 
