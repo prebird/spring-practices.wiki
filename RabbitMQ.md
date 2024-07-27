@@ -35,16 +35,18 @@
 
 
 ---
+# 추가
 ## RabbitTemplate
 - `RabbitTemplate.convertAndSend()` : java 객체를 메세지로 변환한 후, default exchange 와 default routing key 로 전송
 
 
-## 도착순서가 보장되지 않는다?
+## WorkQueue라도 도착순서가 보장되지 않는다?
 <img width="791" alt="image" src="https://github.com/prebird/spring-practices/assets/78974381/28d445ae-5696-40cb-8af0-226eb040212f">
 
 ## 메세지큐 컨슈머에서 예외가 발생한다면?
-1. 메시지 재큐잉(Requeuing): 기본적으로 리스너가 예외를 던지면 해당 메시지는 다시 큐에 넣어집니다. 이는 기본 설정이며, defaultRequeueRejected=false로 설정하거나 AmqpRejectAndDontRequeueException 예외를 던질 경우 메시지가 재큐잉되지 않습니다.
+- 컨슈머 성공시: 컨슈머가 성공적으로 처리된다면 컨슈머는 `channel.basicAck` 를 메세지큐에 보내어 메세지가 성공적으로 처리되었음을 알립니다. (이때 확인은 메시지가 전달된 동일한 채널에서 이루어져야 하며, 다른 채널을 사용하려고 하면 프로토콜 예외가 발생합니다.)
 
-2. 메시지 확인 (Ack): 메시지를 정상적으로 처리한 후 리스너는 channel.basicAck()를 호출하여 메시지가 성공적으로 처리되었음을 확인합니다. 이때 확인은 메시지가 전달된 동일한 채널에서 이루어져야 하며, 다른 채널을 사용하려고 하면 프로토콜 예외가 발생합니다.
+- 컨슈머에서 예외 발생시: 컨슈머에서 예외가 발생한다면, 메세지큐에 `channel.basicReject`를 보내어 메세지의 소비가 제대로 되지 않았음을 알립니다.
 
-3. Spring AMQP의 역할: Spring AMQP는 이러한 메시지 확인 과정을 일반적으로 자동으로 처리해주지만, RabbitMQ Java 클라이언트를 직접 사용할 경우 이 점을 명심해야 합니다.
+-  메시지 재큐잉(Requeuing): 기본적으로 리스너가 예외를 던지면 해당 메시지는 다시 큐에 넣어집니다. 이는 기본 설정이며, defaultRequeueRejected=false로 설정하거나 AmqpRejectAndDontRequeueException 예외를 던질 경우 메시지가 재큐잉되지 않습니다. `channel.basicReject(deliveryTag, requeue)` 에서 requeue 는 실패한 메세지를 다시 큐에 집어넣을지 설정하는 값입니다. 이 값을 프레임워크에서 세팅하여 반환합니다.
+
