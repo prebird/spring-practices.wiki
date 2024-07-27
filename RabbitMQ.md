@@ -79,3 +79,9 @@
 - 메세지 받기 -> 운영체제의 캐시에 전달 -> 디스크에 저장 과정을 통해 저장되는데, 이 과정에서 시스템이 다운되면 메세지 유실이 발생하는 것이다.
 - 해당 상황이 발생할 확률은 거의 없지만, 이러한 유실도 방지해야한다면, 발행자 확인 (Publisher Confirm) 을 사용할 수 있다. 즉, 메세지 발행이 안전하게 저장될때 까지 Block 되는 것이다.(https://www.rabbitmq.com/docs/confirms)
 
+## 메세지 분배방식 (Round Robin vs Fair Dispatch)
+- 두 설정은 Basic.QoS의 Prefetch Size를 조절하면서 가능합니다.
+- Prefetch Size 는 확인 처리하지 않은 메세지를 몇개나 미리 가져올 수 있을지를 결정하는 값입니다.
+- Round Robin 방식은 Prefetch Size 를 0으로 (무한대로) 설정하여, Publish 되는대로 Round Robin 되어 메세지를 받습니다. 해당 설정은 메세지의 처리 시간을 고려하지 않은 방법일 수 있습니다.
+- Fair Dispatch는 Prefetch Size를 1 이상으로 설정하는 것으로, Consumer 에서 처리하는 속도에 맞춰 메세지를 전달 받기 때문에, 한 어플리케이션의 처리량을 일정하게 유지할 수 있습니다.
+- 기본 Prefetch Size 는 250 입니다. 이 값을 1로 설정하면 Ack를 전달 하기 전까지는 메세지를 다시 받지 않기 때문에 일정하게 유지할 수 있지만, 처리량이 매우 감소하기 때문에 보수적인 접근 방법입니다.
