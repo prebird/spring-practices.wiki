@@ -32,7 +32,16 @@
 
 
 ## 2. Pub/Sub
+- 연결된 모든 Subscriber 에게 동일한 메세지를 전달한다.
+- Fanout exchange를 사용한다.
+- 큐는 익명 큐(Anonymous Queue)를 사용하여 새로 Consumer 가 추가되면 자동으로 새 큐가 생기도록 한다.
 
+## 3. Topic
+- 메세지의 토픽 패턴에 따라 적당한 큐로 라우팅 된다.
+- Topic Exchange 를 사용한다.
+- Binding 에 규칙을 명시하고, 규칙에 해당한 메세지가 exchange에 도달하면 큐로 메세지를 전달한다.
+- *(한 단어), #(이후 전체 단어) 와 같은 와일드카드가 제공되어 direct, fanout Exchange를 흉내낼 수 있다.
+- 와일드카드로 인한 확장성 덕분에 가장 많이 사용된다. (추천됨)
 
 # 추가
 ## RabbitTemplate
