@@ -65,4 +65,8 @@
 아래 명령어로 ack 되지 않은 메세지 목록을 확인할 수 있다.
 - `sudo rabbitmqctl list_queues name messages_ready messages_unacknowledged`
 
-
+## 메세지의 영속성
+- 메세지의 영속성은 MQ가 다운되더라도 메모리에 있는 메세지가 삭제되지 않도록 하는 성질입니다. 즉, MQ가 다운되더라도 재기동 하면 메세지는 살아납니다.
+- 메세지의 영속성 보장을 위해서는 MessagePostProcessor 를 설정해야합니다. MessagePostProcessor는 메세지 보내기 전, 헤더나 페이로드 등을 설정하는데 사용되고, RabbitTemplate#convertAndSend 의 파라메터로 넘겨줄 수 있습니다.
+- 메세지 영속성은 메세지의 DeliveryMode를 PERSISTENCE 로 하는 설정으로, 메세지 별로 설정합니다.
+- 큐의 내구성(Durable) 설정은 큐를 설정(queue.Declare)할 때 durable을 true로 주면서 가능하고, 큐에 대한 모든 메세지에 적용되는 설정입니다.
