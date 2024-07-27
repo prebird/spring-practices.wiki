@@ -66,7 +66,16 @@
 - `sudo rabbitmqctl list_queues name messages_ready messages_unacknowledged`
 
 ## 메세지의 영속성
+메세지 영속성
 - 메세지의 영속성은 MQ가 다운되더라도 메모리에 있는 메세지가 삭제되지 않도록 하는 성질입니다. 즉, MQ가 다운되더라도 재기동 하면 메세지는 살아납니다.
 - 메세지의 영속성 보장을 위해서는 MessagePostProcessor 를 설정해야합니다. MessagePostProcessor는 메세지 보내기 전, 헤더나 페이로드 등을 설정하는데 사용되고, RabbitTemplate#convertAndSend 의 파라메터로 넘겨줄 수 있습니다.
 - 메세지 영속성은 메세지의 DeliveryMode를 PERSISTENCE 로 하는 설정으로, 메세지 별로 설정합니다.
+
+큐 내구성
 - 큐의 내구성(Durable) 설정은 큐를 설정(queue.Declare)할 때 durable을 true로 주면서 가능하고, 큐에 대한 모든 메세지에 적용되는 설정입니다.
+
+그럼에도 존재하는 유실 가능성
+- 내구성/영속성 설정을 하더라도, 유실가능성은 존재합니다.
+- 메세지 받기 -> 운영체제의 캐시에 전달 -> 디스크에 저장 과정을 통해 저장되는데, 이 과정에서 시스템이 다운되면 메세지 유실이 발생하는 것이다.
+- 해당 상황이 발생할 확률은 거의 없지만, 이러한 유실도 방지해야한다면, 발행자 확인 (Publisher Confirm) 을 사용할 수 있다. 즉, 메세지 발행이 안전하게 저장될때 까지 Block 되는 것이다.(https://www.rabbitmq.com/docs/confirms)
+
