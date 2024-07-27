@@ -34,7 +34,7 @@
 ## 2. Pub/Sub
 
 
-
+---
 ## RabbitTemplate
 - `RabbitTemplate.convertAndSend()` : java 객체를 메세지로 변환한 후, default exchange 와 default routing key 로 전송
 
