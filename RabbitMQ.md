@@ -108,6 +108,15 @@
 - proxy.invokeListener 는 actualInvokeListener -> doInvokeListener 순으로 호출함
 - doInvokeInvokeListener는 ChannelAwareMessageListener 의 onMessage 또는 onMessageBatch 를 호출함 (리스트이면 Batch를 호출함)
   <img width="642" alt="image" src="https://github.com/user-attachments/assets/570e6bdf-858c-4960-a4be-1ab10989bd52">
+- ChannelAwareMessageListener 는 MessagingMessageListenerAdapter의 toMessagingMessage 를 호출하여 springframework.amqp.core.Message 타입을 springframework.messaging.Message 타입으로 변경함
+- 또한, MessagingMessageListenerAdapter의 invokeHandlerAndProcessResult -> invokeHandler 순으로 호출함
+- invokeHandler 는 amqp.rabbit.listener.adapter.HandlerAdapter.invoke() 호출
+- HandlerAdapter의 invokerHandlerMethod 에는 @RabbitListener 를 명시한 메서드가 리플렉션되어 있음, invoke 호출시, 해당 메서드가 호출됨
+- 호출된 결과는 InvocationResult에 담긴 후 반환됨
+- 메서드 호출 후, cleanUpAfterInvoke 가 doInvokeListener메서드의 finally에서 호출됨 
+- cleanUpAfterInvoke에서는 releaseResources를 통해 채널, 커넥션을 close 하고, 필요시 rabbitmq 트랜잭션을 commit 함
+  <img width="939" alt="image" src="https://github.com/user-attachments/assets/bd26b444-e6f0-46e7-87bb-82e5fb54b93d">
+
 
 
 
