@@ -94,3 +94,37 @@
 - Round Robin 방식은 Prefetch Size 를 0으로 (무한대로) 설정하여, Publish 되는대로 Round Robin 되어 메세지를 받습니다. 해당 설정은 메세지의 처리 시간을 고려하지 않은 방법일 수 있습니다.
 - Fair Dispatch는 Prefetch Size를 1 이상으로 설정하는 것으로, Consumer 에서 처리하는 속도에 맞춰 메세지를 전달 받기 때문에, 한 어플리케이션의 처리량을 일정하게 유지할 수 있습니다.
 - 기본 Prefetch Size 는 250 입니다. 이 값을 1로 설정하면 Ack를 전달 하기 전까지는 메세지를 다시 받지 않기 때문에 일정하게 유지할 수 있지만, 처리량이 매우 감소하기 때문에 보수적인 접근 방법입니다. **어플리케이션에 따라 적당히 조절하는 것이 중요하다.**
+
+## Spring AMQP 에서 데이터를 받는 방법 (@RabbitListener 는 어떻게 메세지를 소비하는가)
+- SimpleRabbitListenerContainerFactory 를 통해 SimpleMessageListenerContainer 를 설정할 수 있음 (팩토리 패턴)
+- SimpleMessageListenerContainer 에 메세지를 소비하는 로직이 있음
+- doReceiveAndExecute 에서 배치 사이즈만큼 반복문을 돌면서 메세지를 가져옴 (해당 메서드의 파라메터인 BlockingQueueConsumer 는 무엇인지 알아볼것)
+- 가져온 메서드를 List<Message> 타입의 리스트에 담아서 한꺼번에 executeListener 를 호출함
+- excuteListener 메서드는 AbstractMessageListenerContainer 에 존재하고, 메트릭 수집을 위한 Observation 로직을 호출함
+- 이후, executeListenerAndHandleException -> doExecuteListener 를 호출하고, 
+- doExecuteListener에는 등록된 MessagePostProcessor (메세지를 후처리)들을 호출함
+- 후처리된 메세지 리스트를 invokeListener 로 넘기는데, proxy 객체를 통해 호출하는지 이후의 로직이 없음;; 
+- AOP/프록시가 스프링에서 어떻게 동작하는지 공부한 다음 로직을 파악해볼 예정
+- proxy.invokeListener 는 actualInvokeListener -> doInvokeListener 순으로 호출함
+- doInvokeInvokeListener는 ChannelAwareMessageListener 의 onMessage 또는 onMessageBatch 를 호출함 (리스트이면 Batch를 호출함)
+  <img width="642" alt="image" src="https://github.com/user-attachments/assets/570e6bdf-858c-4960-a4be-1ab10989bd52">
+
+
+
+
+## 배치로 메세지를 관리하기
+배치로 메세지 보내기
+- 스프링 AMQP는 배치로 메세지 보내는게 가능하다.(https://docs.spring.io/spring-amqp/reference/amqp/sending-messages.html#template-batching)
+- 위 글에 따르면, 배치로 한번에 메세지를 보내는게 가능하고, 메모리에 저장되었다가 한번에 보내진다.
+- 메모리에 저장되기 때문에 시스템이 다운되면 유실될 수 있다.
+
+배치로 메세지 받기
+- 두가지를 지원한다. (1. deBatch, 2. consumer Batch)
+- 1. DeBatch 는 배치로 메세지를 publish 했을때 이를 쪼개는 것이다. (header 에 배치로 도착했다는 표시가 있는 듯 하다.)
+- 2. consumber Batch : 컨슈머에서 알아서 여러개 모아서 List 로 만들어서 RabbitListener 어노테이션의 파라메터에 넣어준다.
+- 해당 설정은 모두 SimpleRabbitListenerContainerFactory 를 통해 가능하다. 
+
+https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/de-batching.html
+https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/batch.html
+
+
