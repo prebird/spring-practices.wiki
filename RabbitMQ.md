@@ -116,6 +116,11 @@
 - 메서드 호출 후, cleanUpAfterInvoke 가 doInvokeListener메서드의 finally에서 호출됨 
 - cleanUpAfterInvoke에서는 releaseResources를 통해 채널, 커넥션을 close 하고, 필요시 rabbitmq 트랜잭션을 commit 함
   <img width="939" alt="image" src="https://github.com/user-attachments/assets/bd26b444-e6f0-46e7-87bb-82e5fb54b93d">
+- 이후 BlockingQueueConsumer 의 commitIfNecessary() 에서 AcknowledgeMode 가 Auto (스프링부트에서 자동으로 성공시 Ack 을 응답하는 설정)이면 Basic.Ack를 응답한다.
+  <img width="833" alt="image" src="https://github.com/user-attachments/assets/6097e169-01ea-4adf-9dc4-98aa245fc001">
+  - 하지만 코드상에는 !this.acknowledgeMode.isAutoAck() 로 적혀있는데, 내부 코드를 보면 NONE을 체크하는 것이다. 즉, isNone로 변경하는 것이 옳겠다.
+  <img width="664" alt="image" src="https://github.com/user-attachments/assets/84c0dafe-8774-4cc4-a050-25c5d5b091e6">
+
 
 
 
