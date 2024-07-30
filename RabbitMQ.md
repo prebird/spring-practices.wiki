@@ -145,14 +145,20 @@
 - setConsumerBatchEnabled를 설정하면, 해당 설정을 하면 setBatchListener 가 자동 활성화된다.
 - setBatchSize 를 통해 배치 사이즈를 설정할 수 있다.
 
-### 주의 사항
+### 배치 Consumer 주의 사항 1 : ACK 처리
+- 배치는 List로 여러 메세지를 입력받는다. 프레임워크에서는 기본적으로 메세지들이 모두 처리된 후 한꺼번에 해당 메세지들의 ACK 응답을 RabbitMQ로 전송된다.
 - 배치로 받은 메세지 중, 에러가 발생하면 전부 Reject 되어 버린다.
 - 배치로 받은 메세지 중 일부만 reject 하려면 ACK Mode 를 MANUAL 로 한다음 수동으로 ACK 처리해 주어야한다.
 - 수동으로 ACK 처리를 하려는 경우, 메서드에서 Delivery_Tag를 파라메터로 받아야 하며, 이를 위해서는 Message 객체를 통으로 입력 받아야 한다.
-  아래는 Annotation기반 Listener (@RabbitListener 기반)을 사용하는 경우 수동 ACK 방법
+  아래는 Annotation기반 Listener (@RabbitListener 기반)을 사용하는 경우 수동 ACK 방법 <br/>
   <img width="878" alt="image" src="https://github.com/user-attachments/assets/801a6c7a-e83b-4d35-a6d6-3202313f97ba">
+- 또한, 만약 수동으로 ACK를 할 경우, 프레임워크단에서 수행해주는 ACK 처리의 도움을 받지 못하게 된다. (좋은 방법은 아닌 것으로 판단된다.)
 
-### batch size와 prefetch count
+### 배치 Consumer 주의 사항2 : batch size와 prefetch count
+- 배치 Consumer 에서는 최대 몇 건을 배치 처리할 지 하는 설정이 두가지가 있다. batch size와 prefetch count 이다.
+- batch size는 프레임워크단의 설정이고, prefetch count 는 RabbitMQ에서 ACK 처리 전, 몇건의 메세지를 미리 가져올지에 관한 설정이다.
+- batch size > prefetch count 일 경우에 대해 실험해 보았다.
+
 <img width="621" alt="image" src="https://github.com/user-attachments/assets/0f166f5d-44da-471b-b80c-5c4f407d80e3">
 
 - batch size 가 10, prefetch count 를 5로 설정하였을때, 배치 사이즈가 10이라도 5개의 메세지만 가져올 줄 알았는데, 10개의 메세지를 가지고 왔다.
@@ -160,7 +166,7 @@
   
   <img width="850" alt="image" src="https://github.com/user-attachments/assets/6f3df855-d5ed-411d-9e12-a19dfa3a420c">
 
-### 배치 설정시, List 타입 필수
+### 배치 Consumer 주의 사항3: 배치 설정시, List 타입 필수
 - 배치 설정(정확히는 소비자 배치 설정 - setConsumerBatchEnabled)을 한 후, 메세지를 소비할 때에는 List<> 타입이어야한다. 그렇지 않으면 아래와 같은 에러가 난다.
   <img width="1321" alt="image" src="https://github.com/user-attachments/assets/dcdae296-978c-45e2-a1b8-faf7d4d7a8f7">
 
