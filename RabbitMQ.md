@@ -152,6 +152,16 @@
   아래는 Annotation기반 Listener (@RabbitListener 기반)을 사용하는 경우 수동 ACK 방법
   <img width="878" alt="image" src="https://github.com/user-attachments/assets/801a6c7a-e83b-4d35-a6d6-3202313f97ba">
 
+batch size와 prefetch count
+
+<img width="621" alt="image" src="https://github.com/user-attachments/assets/0f166f5d-44da-471b-b80c-5c4f407d80e3">
+
+- batch size 가 10, prefetch count 를 5로 설정하였을때, 배치 사이즈가 10이라도 5개의 메세지만 가져올 줄 알았는데, 10개의 메세지를 가지고 왔다.
+- 아마 batch size 의 설정으로 prefetch count 가 우선 적용되는것인 것 같다. 아래는 Trace 로그이다.
+
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/6f3df855-d5ed-411d-9e12-a19dfa3a420c">
+
+
 
 참고
 - https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/batch.html
