@@ -138,6 +138,11 @@
 - 2. consumber Batch : 컨슈머에서 알아서 여러개 모아서 List 로 만들어서 RabbitListener 어노테이션의 파라메터에 넣어준다.
 - 해당 설정은 모두 SimpleRabbitListenerContainerFactory 를 통해 가능하다. 
 
+List 타입 입력값
+- 배치 설정(정확히는 소비자 배치 설정 - setConsumerBatchEnabled)을 한 후, 메세지를 소비할 때에는 List<> 타입이어야한다. 그렇지 않으면 아래와 같은 에러가 난다.
+  <img width="1321" alt="image" src="https://github.com/user-attachments/assets/dcdae296-978c-45e2-a1b8-faf7d4d7a8f7">
+
+
 https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/de-batching.html
 https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/batch.html
 
