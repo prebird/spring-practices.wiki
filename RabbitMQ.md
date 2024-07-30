@@ -127,16 +127,35 @@
 
 
 ## 배치로 메세지를 관리하기
-배치로 메세지 보내기
+### 배치로 메세지 보내기
 - 스프링 AMQP는 배치로 메세지 보내는게 가능하다.(https://docs.spring.io/spring-amqp/reference/amqp/sending-messages.html#template-batching)
 - 위 글에 따르면, 배치로 한번에 메세지를 보내는게 가능하고, 메모리에 저장되었다가 한번에 보내진다.
 - 메모리에 저장되기 때문에 시스템이 다운되면 유실될 수 있다.
 
-배치로 메세지 받기
+### 배치로 메세지 받기
 - 두가지를 지원한다. (1. deBatch, 2. consumer Batch)
 - 1. DeBatch 는 배치로 메세지를 publish 했을때 이를 쪼개는 것이다. (header 에 배치로 도착했다는 표시가 있는 듯 하다.)
 - 2. consumber Batch : 컨슈머에서 알아서 여러개 모아서 List 로 만들어서 RabbitListener 어노테이션의 파라메터에 넣어준다.
 - 해당 설정은 모두 SimpleRabbitListenerContainerFactory 를 통해 가능하다. 
+
+배치 Consumer 설정 방법
+- SimpleRabbitListenerContainerFactory 설정을 통해 가능하다.
+- setDeBatchingEnabled 를 true 로 설정하면 producer에서 생성한 batch를 받을 수 있도록 활성화된다.
+- setConsumerBatchEnabled 를 true 로 설정하면, consumer batch 가 활성화된다. 
+- setConsumerBatchEnabled를 설정하면, 해당 설정을 하면 setBatchListener 가 자동 활성화된다.
+- setBatchSize 를 통해 배치 사이즈를 설정할 수 있다.
+
+주의 사항
+- 배치로 받은 메세지 중, 에러가 발생하면 전부 Reject 되어 버린다.
+- 배치로 받은 메세지 중 일부만 reject 하려면 ACK Mode 를 MANUAL 로 한다음 수동으로 ACK 처리해 주어야한다.
+- 수동으로 ACK 처리를 하려는 경우, 메서드에서 Delivery_Tag를 파라메터로 받아야 하며, 이를 위해서는 Message 객체를 통으로 입력 받아야 한다.
+  아래는 Annotation기반 Listener (@RabbitListener 기반)을 사용하는 경우 수동 ACK 방법
+  <img width="878" alt="image" src="https://github.com/user-attachments/assets/801a6c7a-e83b-4d35-a6d6-3202313f97ba">
+
+
+참고
+- https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/batch.html
+
 
 List 타입 입력값
 - 배치 설정(정확히는 소비자 배치 설정 - setConsumerBatchEnabled)을 한 후, 메세지를 소비할 때에는 List<> 타입이어야한다. 그렇지 않으면 아래와 같은 에러가 난다.
