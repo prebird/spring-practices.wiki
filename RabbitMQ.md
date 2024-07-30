@@ -153,26 +153,19 @@
   <img width="878" alt="image" src="https://github.com/user-attachments/assets/801a6c7a-e83b-4d35-a6d6-3202313f97ba">
 
 ### batch size와 prefetch count
-
 <img width="621" alt="image" src="https://github.com/user-attachments/assets/0f166f5d-44da-471b-b80c-5c4f407d80e3">
 
 - batch size 가 10, prefetch count 를 5로 설정하였을때, 배치 사이즈가 10이라도 5개의 메세지만 가져올 줄 알았는데, 10개의 메세지를 가지고 왔다.
 - 아마 batch size 의 설정값이 우선적용 되는 것 같다. 아래 TRACE 로그를 보면, batch size인 10개로 prefetch count 가 설정되었다.
+  
+  <img width="850" alt="image" src="https://github.com/user-attachments/assets/6f3df855-d5ed-411d-9e12-a19dfa3a420c">
 
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/6f3df855-d5ed-411d-9e12-a19dfa3a420c">
-
-
-
-참고
-- https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/batch.html
-
-
-List 타입 입력값
+### 배치 설정시, List 타입 필수
 - 배치 설정(정확히는 소비자 배치 설정 - setConsumerBatchEnabled)을 한 후, 메세지를 소비할 때에는 List<> 타입이어야한다. 그렇지 않으면 아래와 같은 에러가 난다.
   <img width="1321" alt="image" src="https://github.com/user-attachments/assets/dcdae296-978c-45e2-a1b8-faf7d4d7a8f7">
 
-
-https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/de-batching.html
-https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/batch.html
+### 참고
+- https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/batch.html
+- https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/de-batching.html
 
 
