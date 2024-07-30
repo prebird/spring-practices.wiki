@@ -138,26 +138,26 @@
 - 2. consumber Batch : 컨슈머에서 알아서 여러개 모아서 List 로 만들어서 RabbitListener 어노테이션의 파라메터에 넣어준다.
 - 해당 설정은 모두 SimpleRabbitListenerContainerFactory 를 통해 가능하다. 
 
-배치 Consumer 설정 방법
+### 배치 Consumer 설정 방법
 - SimpleRabbitListenerContainerFactory 설정을 통해 가능하다.
 - setDeBatchingEnabled 를 true 로 설정하면 producer에서 생성한 batch를 받을 수 있도록 활성화된다.
 - setConsumerBatchEnabled 를 true 로 설정하면, consumer batch 가 활성화된다. 
 - setConsumerBatchEnabled를 설정하면, 해당 설정을 하면 setBatchListener 가 자동 활성화된다.
 - setBatchSize 를 통해 배치 사이즈를 설정할 수 있다.
 
-주의 사항
+### 주의 사항
 - 배치로 받은 메세지 중, 에러가 발생하면 전부 Reject 되어 버린다.
 - 배치로 받은 메세지 중 일부만 reject 하려면 ACK Mode 를 MANUAL 로 한다음 수동으로 ACK 처리해 주어야한다.
 - 수동으로 ACK 처리를 하려는 경우, 메서드에서 Delivery_Tag를 파라메터로 받아야 하며, 이를 위해서는 Message 객체를 통으로 입력 받아야 한다.
   아래는 Annotation기반 Listener (@RabbitListener 기반)을 사용하는 경우 수동 ACK 방법
   <img width="878" alt="image" src="https://github.com/user-attachments/assets/801a6c7a-e83b-4d35-a6d6-3202313f97ba">
 
-batch size와 prefetch count
+### batch size와 prefetch count
 
 <img width="621" alt="image" src="https://github.com/user-attachments/assets/0f166f5d-44da-471b-b80c-5c4f407d80e3">
 
 - batch size 가 10, prefetch count 를 5로 설정하였을때, 배치 사이즈가 10이라도 5개의 메세지만 가져올 줄 알았는데, 10개의 메세지를 가지고 왔다.
-- 아마 batch size 의 설정으로 prefetch count 가 우선 적용되는것인 것 같다. 아래는 Trace 로그이다.
+- 아마 batch size 의 설정값이 우선적용 되는 것 같다. 아래 TRACE 로그를 보면, batch size인 10개로 prefetch count 가 설정되었다.
 
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/6f3df855-d5ed-411d-9e12-a19dfa3a420c">
 
