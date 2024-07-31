@@ -202,7 +202,17 @@
 - `StatelessRetryOperationsInterceptor`와 `StatefulRetryOperationsInterceptor`이다.
 - `StatelessRetryOperationsInterceptor`는 Stateless 즉, 트랜잭션이 사용되지 않는 케이스에 적절하다.
 - `StatefulRetryOperationsInterceptor`는 트랜잭션 상황에서 실패시 롤백되어야 하는 경우에 사용될 수 있다.
-
+- 트랜잭션 롤백을 위해서는 MessageId가 제공되어야한다. 자세한 내용은 문서 참조(https://docs.spring.io/spring-amqp/reference/amqp/resilience-recovering-from-errors-and-broker-failures.html#exception-classification-for-spring-retry)
+- 아래와 같이 설정가능하고, 더 자세한 Retry 로직을 사용하려면 Spring Retry 의 `RetryTemplate`를 빈으로 등록해야한다.
+```java
+@Bean
+public StatefulRetryOperationsInterceptor interceptor() {
+    return RetryInterceptorBuilder.stateful()
+            .maxAttempts(5)
+            .backOffOptions(1000, 2.0, 10000) // initialInterval, multiplier, maxInterval
+            .build();
+}
+```
 
 
 
