@@ -175,3 +175,22 @@
 - https://docs.spring.io/spring-amqp/reference/amqp/receiving-messages/de-batching.html
 
 
+## 비동기로 메세지 처리하기
+- 스프링 AMQP는 비동기 메세지 처리를 제공한다. 메세지 처리가 다른 스레드에서 실행되므로, 메세지 처리 시간 동안 메세지 소비가 Block 되지 않는다.
+
+### 메세지 소비 속도 조절
+- 비동기 Listener 는 요청에 따라 비동기 스레드로 요청을 따로 처리하기 때문에, 메세지 소비 속도를 조절하지 않으면 끊임없이 메세지를 소비해 버린다.
+- 메세지 소비 속도 조절은 prefetch size 로 가능하다. 
+- prefetch size는 메세지를 ACK 보내기 전에 Consumer 가 미리 가져올 수 있는 메세지의 갯수를 나타내는 것으로, 비동기로 메세지를 처리하더라도 정해진 갯수만큼만 메세지를 가져온다.
+
+### 비동기 Listener에서 예외 처리
+- 비동기 Listener 내부에서 발생하는 에러는 java.util.concurrent.CompletionException 로 번역된다.
+  <img width="914" alt="image" src="https://github.com/user-attachments/assets/c2840946-3f2b-4742-b205-719e8b6f7b42">
+- 별다른 설정을 하지 않으면 실패된 메세지는 Reject, Requeue 되어 재처리된다.
+
+
+## 예외 처리
+
+
+
+
