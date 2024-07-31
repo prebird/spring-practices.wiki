@@ -189,7 +189,21 @@
 - 별다른 설정을 하지 않으면 실패된 메세지는 Reject, Requeue 되어 재처리된다.
 
 
-## 예외 처리
+## 회복성(resilience) 및 에러 처리
+### 1. Auto Declaration 과 Reconnection
+- Spring AMQP 에는 RabbitMQ의 컴포넌트(Queue, Exchange, Binding) 관리를 위해 RabbitAdmin 를 제공한다.
+- RabbitAdmin는 '자동 선언'을 제공하여 어플리케이션이 구동될때 (정확히는 첫 RabbitMQ 요청을 전달할때) 자동으로 RabbitMQ 컴포넌트를 선언하고 연결한다.
+- 그리고 이는 RabbitMQ와 연결이 끊어지고 (브로커 장애 등) 다시 복구되었을 때 다시 RabbitMQ와 자동으로 연결된다.
+- DeclarableCustomizer 를 통해 연결 과정을 커스텀 할 수 있다.
+
+### 2. Retry
+- 동기 연결 중 에러가 발생했을때 재시도를 할 수 있다. 재시도는 Spring Retry의 AOP Intercepter 를 통해 이루어진다.
+- Spring AMQP 에서는 Spring Retry 를 한번 감싸서 편하게 사용할 수 있는 기능을 제공한다. (with strongly typed callback interfaces 제공)
+- `StatelessRetryOperationsInterceptor`와 `StatefulRetryOperationsInterceptor`이다.
+- `StatelessRetryOperationsInterceptor`는 Stateless 즉, 트랜잭션이 사용되지 않는 케이스에 적절하다.
+- `StatefulRetryOperationsInterceptor`는 트랜잭션 상황에서 실패시 롤백되어야 하는 경우에 사용될 수 있다.
+
+
 
 
 
