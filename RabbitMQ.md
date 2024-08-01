@@ -238,6 +238,12 @@ public StatefulRetryOperationsInterceptor interceptor() {
   - backOffOptions 파라메터2 - 최대 간격 (간격이 늘어나도 해당 설정을 늘어나지 못하도록 함)
   - 즉, 위 설정은 3초, 6초, 10초(12초 -> 10초) 간격마다 재시도를 한다.
 
+- 내부 로직
+  - 아래 캡처는 retry 가 활성화된 상태에서 에러 발생시의 Strack Trace이다. AMQP 로직 사이에 AOP로 Spring Retry 로직이 끼어들어가 있는 것을 확인할 수 있다.
+  - 상세히 살펴보면, 원래는 Listener의 로직을 호출하던 AMQP의 AbstractMessageListenerContainer 클래스의 invokeListener 메서드가 Spring Retry의 RetryOperationsInterceptor.invoke() 를 호출하고, 그 다음 AMQP의 Listener를 호출하는 것을 확인할 수 있다.
+  <img width="837" alt="image" src="https://github.com/user-attachments/assets/3e56de53-0519-486a-b181-8b053e976a20">
+
+
 - 위 설정은 동기 방식의 Listener 에서만 적용되고, 비동기 Listener 에 대해서는 적용되지 않는다.
 
 
