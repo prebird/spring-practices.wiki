@@ -219,14 +219,35 @@ public StatefulRetryOperationsInterceptor interceptor() {
 - Producer 배치는 그나마 복구가 가능한데 Consumer 배치는 복구가 거의 불가능하다.
 - Producer 배치는 메세지가 하나뿐이기 때문에 가능하다.
 
-### 4. 특정 횟수만큼 반복 후, Reject 
+### 4. 특정 횟수만큼 반복 후, Reject 하기 (동기 방식)
 - 따로 설정을 해주지 않는다면, 소비자에서 에러가 발생하면 Requeue 되어 재시도된다.
 - 실패 발생시, Requeue 하지 않고 바로 Reject 되도록 하는 설정도 있지만, 재시도로 해결된 에러라면 몇번의 재시도를 해주는 것도 좋은 선택이다.
 - 그렇다고 재시도 횟수에 제한을 두지 않으면 문제가 있는 메세지에 대해서는 무한정 재시도 되어버린다.
 - 그래서, 특정 횟수만큼만 재시도 하도록 설정하는 것이 중요하다.
 
+- 스프링 AMQP 에서는 재시도 매커니즘을 위해 Spring Retry 를 사용한다. 즉, 재시도를 위해 Requeue 되어 처리되는것이 아니라 것이 아니라, 어플리케이션에서 Retry가 이루어진다.
+- 설정 방법은 RetryInterceptor를 SimpleRabbitListenerContainerFactory의 setAdviceChain을 통해 설정해 주면 된다.
+  ```java
+    factory.setAdviceChain(RetryInterceptorBuilder.stateless()
+        .maxAttempts(3)
+        .backOffOptions(Duration.ofSeconds(3L).toMillis(), 2, Duration.ofSeconds(10L).toMillis())
+        .build());
+```
+- 위 설정이 의미하는 바는 아래와 같다.
+  - 최대 시도 횟수 : 3
+  - backOffOptions : 재시도 간격 설정
+  - backOffOptions 파라메터1 - 첫 시도 간격
+  - backOffOptions 파라메터2 - multiplier (이전 시도 시간에 곱해져서 간격이 늘어남)
+  - backOffOptions 파라메터2 - 최대 간격 (간격이 늘어나도 해당 설정을 늘어나지 못하도록 함)
+  - 즉, 위 설정은 3초, 6초, 10초(12초 -> 10초) 간격마다 재시도를 한다.
+
+- 위 설정은 동기 방식의 Listener 에서만 적용되고, 비동기 Listener 에 대해서는 적용되지 않는다.
 
 
+
+- 참고
+  - https://syaku.tistory.com/391
+  - https://velog.io/@dhk22/RabbitMQ-Consumer%EC%97%90%EC%84%9C-%EC%98%88%EC%99%B8%EB%B0%9C%EC%83%9D-%EC%8B%9C-n%EB%B2%88-%EC%9E%AC%EC%8B%9C%EB%8F%84-%ED%9B%84-DLX%EB%A1%9C-%ED%81%90%EC%9E%89%ED%95%98%EA%B8%B0-with-Spring
 
 
 
