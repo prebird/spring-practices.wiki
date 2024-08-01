@@ -219,7 +219,7 @@ public StatefulRetryOperationsInterceptor interceptor() {
 - Producer 배치는 그나마 복구가 가능한데 Consumer 배치는 복구가 거의 불가능하다.
 - Producer 배치는 메세지가 하나뿐이기 때문에 가능하다.
 
-### 4. 특정 횟수만큼 반복 후, Reject 하기 (동기 방식)
+### 4. 특정 횟수만큼 Retry 후, Reject 하기 (동기 방식)
 - 따로 설정을 해주지 않는다면, 소비자에서 에러가 발생하면 Requeue 되어 재시도된다. 실패 발생시, Requeue 하지 않고 바로 Reject 되도록 하는 설정도 있지만, 재시도로 해결된 에러라면 몇번의 재시도를 해주는 것도 좋은 선택이다. 그렇다고 재시도 횟수에 제한을 두지 않으면 문제가 있는 메세지에 대해서는 무한정 재시도 되어버린다. 그래서, 특정 횟수만큼만 재시도 하도록 설정하는 것이 중요하다.
 - 스프링 AMQP 에서는 재시도 매커니즘을 위해 Spring Retry 를 사용한다. 재시도를 위해 메세지가 Requeue 되어 RabbitMQ로 들어가서 다시 처리되는것이 아니라 것이 아니라, 어플리케이션 관점에서 Retry가 이루어진다. 즉, Retry 이후에는 해당 메세지가 다시 Requeue 되지 않도록 `setDefaultRequeueRejected(false)`로 설정해 주어야 무한 재시도가 되지 않는다.
 - 설정 방법은 RetryInterceptor를 SimpleRabbitListenerContainerFactory의 setAdviceChain을 통해 설정해 주면 된다.
@@ -244,7 +244,7 @@ public StatefulRetryOperationsInterceptor interceptor() {
   <img width="837" alt="image" src="https://github.com/user-attachments/assets/3e56de53-0519-486a-b181-8b053e976a20">
 
 
-- 위 설정은 동기 방식의 Listener 에서만 적용되고, 비동기 Listener 에 대해서는 적용되지 않는다.
+- 위 설정으로 인한 Retry는 동기 방식의 Listener에만 적용되고, 비동기 방식에는 적용되지 않는다.
 
 
 
@@ -253,5 +253,11 @@ public StatefulRetryOperationsInterceptor interceptor() {
   - https://velog.io/@dhk22/RabbitMQ-Consumer%EC%97%90%EC%84%9C-%EC%98%88%EC%99%B8%EB%B0%9C%EC%83%9D-%EC%8B%9C-n%EB%B2%88-%EC%9E%AC%EC%8B%9C%EB%8F%84-%ED%9B%84-DLX%EB%A1%9C-%ED%81%90%EC%9E%89%ED%95%98%EA%B8%B0-with-Spring
 
 
-### 5. 특정 횟수만큼 반복 후, Reject 하기 (비동기 방식)
+### 5. 특정 횟수만큼 Retry 후, Reject 하기 (비동기 방식)
+- 비동기 방식의 Listener 를 사용하는 경우, 설정을 통한 Retry 방식이 적용되지 않는데, 이는 Spring AMQP에서 Retry를 호출하는 시점이 비동기 작업 시작하기 전에 호출되기 때문이다.
+- 아래 그림을 보면, Spring AQMP 에서 Retry 가 활성화된 경우, `AbstractMessageListenerContainer`에서 사용자가 정의한 로직(HandlerAdapter)을 수행하는 있는 `MessagingMessageListenerAdapter`를 호출하기 전에 AOP Intercepter로 Retry 로직을 끼워 넣는다. 만약 동기(sync)방식이라면, 사용자가 정의한 로직이 스레드 하나에 의해 한번만 수행되니 Retry가 적용된다. 하지만, 비동기(async)방식의 Listener의 경우, 여기서 여러개의 스레드가 만들어져서 개별로 사용자가 정의한 로직을 수행되게 되므로, 로직별로 Retry가 적용되지 못하는 상황이다. 
+
+  <img width="792" alt="image" src="https://github.com/user-attachments/assets/a7658be9-82c6-4afd-b265-7020da573688">
+
+
 
