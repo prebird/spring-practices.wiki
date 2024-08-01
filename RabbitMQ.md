@@ -232,7 +232,7 @@ public StatefulRetryOperationsInterceptor interceptor() {
         .maxAttempts(3)
         .backOffOptions(Duration.ofSeconds(3L).toMillis(), 2, Duration.ofSeconds(10L).toMillis())
         .build());
-```
+  ```
 
 - 위 설정이 의미하는 바는 아래와 같다.
   - 최대 시도 횟수 : 3
@@ -251,4 +251,5 @@ public StatefulRetryOperationsInterceptor interceptor() {
   - https://velog.io/@dhk22/RabbitMQ-Consumer%EC%97%90%EC%84%9C-%EC%98%88%EC%99%B8%EB%B0%9C%EC%83%9D-%EC%8B%9C-n%EB%B2%88-%EC%9E%AC%EC%8B%9C%EB%8F%84-%ED%9B%84-DLX%EB%A1%9C-%ED%81%90%EC%9E%89%ED%95%98%EA%B8%B0-with-Spring
 
 
+### 5. 특정 횟수만큼 반복 후, Reject 하기 (비동기 방식)
 
