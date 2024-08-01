@@ -233,6 +233,7 @@ public StatefulRetryOperationsInterceptor interceptor() {
         .backOffOptions(Duration.ofSeconds(3L).toMillis(), 2, Duration.ofSeconds(10L).toMillis())
         .build());
 ```
+
 - 위 설정이 의미하는 바는 아래와 같다.
   - 최대 시도 횟수 : 3
   - backOffOptions : 재시도 간격 설정
