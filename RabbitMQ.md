@@ -220,12 +220,8 @@ public StatefulRetryOperationsInterceptor interceptor() {
 - Producer 배치는 메세지가 하나뿐이기 때문에 가능하다.
 
 ### 4. 특정 횟수만큼 반복 후, Reject 하기 (동기 방식)
-- 따로 설정을 해주지 않는다면, 소비자에서 에러가 발생하면 Requeue 되어 재시도된다.
-- 실패 발생시, Requeue 하지 않고 바로 Reject 되도록 하는 설정도 있지만, 재시도로 해결된 에러라면 몇번의 재시도를 해주는 것도 좋은 선택이다.
-- 그렇다고 재시도 횟수에 제한을 두지 않으면 문제가 있는 메세지에 대해서는 무한정 재시도 되어버린다.
-- 그래서, 특정 횟수만큼만 재시도 하도록 설정하는 것이 중요하다.
-
-- 스프링 AMQP 에서는 재시도 매커니즘을 위해 Spring Retry 를 사용한다. 즉, 재시도를 위해 Requeue 되어 처리되는것이 아니라 것이 아니라, 어플리케이션에서 Retry가 이루어진다.
+- 따로 설정을 해주지 않는다면, 소비자에서 에러가 발생하면 Requeue 되어 재시도된다. 실패 발생시, Requeue 하지 않고 바로 Reject 되도록 하는 설정도 있지만, 재시도로 해결된 에러라면 몇번의 재시도를 해주는 것도 좋은 선택이다. 그렇다고 재시도 횟수에 제한을 두지 않으면 문제가 있는 메세지에 대해서는 무한정 재시도 되어버린다. 그래서, 특정 횟수만큼만 재시도 하도록 설정하는 것이 중요하다.
+- 스프링 AMQP 에서는 재시도 매커니즘을 위해 Spring Retry 를 사용한다. 재시도를 위해 메세지가 Requeue 되어 RabbitMQ로 들어가서 다시 처리되는것이 아니라 것이 아니라, 어플리케이션 관점에서 Retry가 이루어진다. 즉, Retry 이후에는 해당 메세지가 다시 Requeue 되지 않도록 `setDefaultRequeueRejected(false)`로 설정해 주어야 무한 재시도가 되지 않는다.
 - 설정 방법은 RetryInterceptor를 SimpleRabbitListenerContainerFactory의 setAdviceChain을 통해 설정해 주면 된다.
   ```java
     factory.setAdviceChain(RetryInterceptorBuilder.stateless()
