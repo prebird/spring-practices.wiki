@@ -225,10 +225,23 @@ public StatefulRetryOperationsInterceptor interceptor() {
   <img width="768" alt="image" src="https://github.com/user-attachments/assets/3e52d844-5d47-45c3-8783-19719980a39b">
 
 #### 2. 동기 Listener 인스턴스를 여러개 만들기
+  <img width="816" alt="image" src="https://github.com/user-attachments/assets/a68435f0-6d1e-440e-82bb-114aa1c3f664">
+
   - 하나의 Queue를 구독하는 동기 Listener 를 여러개 만드는 방법
   - 만약 Kafka 를 사용한다면 해당 방법으로 구현될 것이다. ([Spring Kafka: Configure Multiple Listeners on Same Topic](https://www.baeldung.com/spring-kafka-multiple-listeners-same-topic) 글에 따르면, @KafkaListener 의 concurrency 설정을 조정하면 동일한 작업을 하는 Listener 를 설정한 갯수만 큼 추가해서 처리량을 높힐 수 있다고 한다.) 
+  - @KafkaListener 의 concurrency 설정과 비슷한 것이 있는지 Spring AMQP에서 찾아보니, 설정이 있었다. 바로 SimpleRabbitListenerContainerFactory 의 `setConcurrentConsumer()` 설정이었고, 해당 설정을 하면 설정한 갯수 만큼 Listener 를 만들어서 동시 처리를 가능하게 해준다. 물론, 동기 Listener 로 생성되니, Retry 로직도 적용된다.
   
-  <img width="816" alt="image" src="https://github.com/user-attachments/assets/a68435f0-6d1e-440e-82bb-114aa1c3f664">
+  <img width="727" alt="image" src="https://github.com/user-attachments/assets/a88c3c94-af9f-4596-8ff0-fe0c9b906b31">
+
+  - 위 설정을 통해 RabbitMQ의 consumer 를 살펴보면 아래와 같이 5개가 구독되어 있음을 확인할 수 있다. 처리 또한 동시에 5건씩 처리된다.
+    
+    <img width="1081" alt="image" src="https://github.com/user-attachments/assets/55064b16-24db-490e-8191-0b0d88c3a4e2">
+    
+    <img width="966" alt="image" src="https://github.com/user-attachments/assets/145640ab-d8d3-44d5-b897-a9f4a19f4091">
+
+ 
+  
+  
 
 
   
