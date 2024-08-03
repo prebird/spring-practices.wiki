@@ -265,11 +265,11 @@ public StatefulRetryOperationsInterceptor interceptor() {
   - Spring Kafka에서 이러한 문제를 어떻게 해결했는지 찾아봄
   - Kafka 에서는 Asynchronous Listener 가 존재하지만, 권장하지 않음. 그 이유는 Kafka 에서는 메세지 별로 Ack 처리를 하는 것이 아닌, offset 값을 조정함으로써 메제지의 처리 여부를 조정하기 때문에 순차적으로 메세지를 처리할 수 밖에 없음. 그렇기 때문에 동시에 여러 Consumer 를 두려고 할 때는 파티션을 나누어 Consumer 에게 할당하는 방법으로 동시에 여러 메세지를 처리함
 - Spring AMQP에서.. 해당 문제를 해결하는 방법 2가지
-1. 비동기 Listener 내부 로직에 Retry 구현하기
+#### 1. 비동기 Listener 내부 로직에 Retry 구현하기
   
   <img width="768" alt="image" src="https://github.com/user-attachments/assets/3e52d844-5d47-45c3-8783-19719980a39b">
 
-2. 동기 Listener 인스턴스를 여러개 만들기
+#### 2. 동기 Listener 인스턴스를 여러개 만들기
   - 하나의 Queue를 구독하는 동기 Listener 를 여러개 만드는 방법
   - 만약 Kafka 를 사용한다면 해당 방법으로 구현될 것으로 예상함 (이 경우 하나의 큐가 아닌, 동일 Consumer 그룹으로 묶임)
   
