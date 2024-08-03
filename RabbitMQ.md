@@ -260,4 +260,5 @@ public StatefulRetryOperationsInterceptor interceptor() {
   <img width="792" alt="image" src="https://github.com/user-attachments/assets/a7658be9-82c6-4afd-b265-7020da573688">
 
 
-
+## 데드 레터 큐
+- 작업큐를 선언할때, Dead Letter Exchage 와 Dead Letter Routing Key 를 선언하여 만들어야한다. 기존에 만들어진 큐에 DLX 연결은 불가능하며, 삭제 후 다시 만들어야한다.
