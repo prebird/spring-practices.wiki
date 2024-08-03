@@ -255,9 +255,30 @@ public StatefulRetryOperationsInterceptor interceptor() {
 
 ### 5. 특정 횟수만큼 Retry 후, Reject 하기 (비동기 방식)
 - 비동기 방식의 Listener 를 사용하는 경우, 설정을 통한 Retry 방식이 적용되지 않는데, 이는 Spring AMQP에서 Retry를 호출하는 시점이 비동기 작업 시작하기 전에 호출되기 때문이다.
-- 아래 그림을 보면, Spring AQMP 에서 Retry 가 활성화된 경우, `AbstractMessageListenerContainer`에서 사용자가 정의한 로직(HandlerAdapter)을 수행하는 있는 `MessagingMessageListenerAdapter`를 호출하기 전에 AOP Intercepter로 Retry 로직을 끼워 넣는다. 만약 동기(sync)방식이라면, 사용자가 정의한 로직이 스레드 하나에 의해 한번만 수행되니 Retry가 적용된다. 하지만, 비동기(async)방식의 Listener의 경우, 여기서 여러개의 스레드가 만들어져서 개별로 사용자가 정의한 로직을 수행되게 되므로, 로직별로 Retry가 적용되지 못하는 상황이다. 
+- 아래 그림을 보면, Spring AQMP 에서 Retry 가 활성화된 경우, `AbstractMessageListenerContainer`에서 사용자가 정의한 로직(HandlerAdapter)을 수행하는 있는 `MessagingMessageListenerAdapter`를 호출하기 전에 AOP Intercepter로 Retry 로직을 끼워 넣는다. 만약 동기(sync)방식이라면, 사용자가 정의한 로직이 스레드 하나에 의해 한번만 수행되니 Retry가 적용된다. 하지만, 비동기(async)방식의 Listener의 경우, 여기서 여러개의 스레드가 만들어져서 개별로 사용자가 정의한 로직을 수행되게 되므로, 로직별로 Retry가 적용되지 못하게 된다.
 
-  <img width="792" alt="image" src="https://github.com/user-attachments/assets/a7658be9-82c6-4afd-b265-7020da573688">
+  <img width="823" alt="image" src="https://github.com/user-attachments/assets/78eca931-a3e3-4665-94b3-15ad2b3a7604">
+
+### 6. Asynchronous Listener 에 Retry 가 적용되지 않는 문제를 해결하기 위한 방법
+- Spring AMQP 서치 결과 마땅한 자료가 없음
+- Spring Kafka에서는 어떻게 해결할까?
+  - Spring Kafka에서 이러한 문제를 어떻게 해결했는지 찾아봄
+  - Kafka 에서는 Asynchronous Listener 가 존재하지만, 권장하지 않음. 그 이유는 Kafka 에서는 메세지 별로 Ack 처리를 하는 것이 아닌, offset 값을 조정함으로써 메제지의 처리 여부를 조정하기 때문에 순차적으로 메세지를 처리할 수 밖에 없음. 그렇기 때문에 동시에 여러 Consumer 를 두려고 할 때는 파티션을 나누어 Consumer 에게 할당하는 방법으로 동시에 여러 메세지를 처리함
+- Spring AMQP에서.. 해당 문제를 해결하는 방법 2가지
+1. 비동기 Listener 내부 로직에 Retry 구현하기
+  
+  <img width="768" alt="image" src="https://github.com/user-attachments/assets/3e52d844-5d47-45c3-8783-19719980a39b">
+
+2. 동기 Listener 인스턴스를 여러개 만들기
+  - 하나의 Queue를 구독하는 동기 Listener 를 여러개 만드는 방법
+  - 만약 Kafka 를 사용한다면 해당 방법으로 구현될 것으로 예상함 (이 경우 하나의 큐가 아닌, 동일 Consumer 그룹으로 묶임)
+  
+  <img width="816" alt="image" src="https://github.com/user-attachments/assets/a68435f0-6d1e-440e-82bb-114aa1c3f664">
+
+
+  
+
+
 
 
 ## 데드 레터 큐
