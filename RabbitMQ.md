@@ -226,7 +226,7 @@ public StatefulRetryOperationsInterceptor interceptor() {
 
 #### 2. 동기 Listener 인스턴스를 여러개 만들기
   - 하나의 Queue를 구독하는 동기 Listener 를 여러개 만드는 방법
-  - 만약 Kafka 를 사용한다면 해당 방법으로 구현될 것으로 예상함 (이 경우 하나의 큐가 아닌, 동일 Consumer 그룹으로 묶임)
+  - 만약 Kafka 를 사용한다면 해당 방법으로 구현될 것이다. ([Spring Kafka: Configure Multiple Listeners on Same Topic](https://www.baeldung.com/spring-kafka-multiple-listeners-same-topic) 글에 따르면, @KafkaListener 의 concurrency 설정을 조정하면 동일한 작업을 하는 Listener 를 설정한 갯수만 큼 추가해서 처리량을 높힐 수 있다고 한다.) 
   
   <img width="816" alt="image" src="https://github.com/user-attachments/assets/a68435f0-6d1e-440e-82bb-114aa1c3f664">
 
